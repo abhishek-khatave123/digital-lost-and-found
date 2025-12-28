@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Search</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+  <h2>Lost&Found</h2>
+  <a href="index.html">📊 Dashboard</a>
+  <a href="add.html">➕ Add Item</a>
+  <a class="active" href="search.html">🔍 Search</a>
+  <a href="admin.html">🔐 Admin</a>
+</aside>
+
+<main>
+<header class="topbar"><h1>Search Items</h1></header>
+
+<input id="searchText" placeholder="Search item / location / category">
+<button onclick="searchItem()">Search</button>
+
+<div id="board" class="item-grid"></div>
+</main>
+
+</div>
+</body>
+</html>

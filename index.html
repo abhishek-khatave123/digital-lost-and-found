@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Digital Lost & Found Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --primary:#2563eb;
+  --success:#16a34a;
+  --danger:#dc2626;
+  --warning:#f59e0b;
+  --bg:#f4f6f9;
+  --card:#ffffff;
+  --text:#0f172a;
+  --muted:#64748b;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Inter',sans-serif;
+}
+
+body{
+  background:var(--bg);
+  padding:40px 10px;
+  color:var(--text);
+}
+
+/* LAYOUT */
+.container{
+  max-width:1100px;
+  margin:auto;
+}
+
+/* HEADER */
+.header{
+  background:var(--card);
+  padding:30px;
+  border-radius:18px;
+  box-shadow:0 15px 40px rgba(0,0,0,.08);
+  margin-bottom:30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.header h1{
+  font-size:28px;
+  font-weight:700;
+}
+
+.header span{
+  color:var(--muted);
+  font-size:14px;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:340px 1fr;
+  gap:30px;
+}
+
+/* FORM CARD */
+.card{
+  background:var(--card);
+  padding:25px;
+  border-radius:18px;
+  box-shadow:0 15px 40px rgba(0,0,0,.08);
+}
+
+.card h3{
+  margin-bottom:15px;
+  font-size:18px;
+}
+
+/* FORM */
+form{
+  display:grid;
+  gap:12px;
+}
+
+input,select,button{
+  padding:12px 14px;
+  border-radius:10px;
+  border:1px solid #e5e7eb;
+  font-size:14px;
+}
+
+input:focus,select:focus{
+  outline:none;
+  border-color:var(--primary);
+}
+
+button{
+  background:var(--primary);
+  color:white;
+  border:none;
+  cursor:pointer;
+  font-weight:500;
+}
+
+button:hover{
+  opacity:.9;
+}
+
+/* SEARCH */
+.search{
+  display:flex;
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.search input{
+  flex:1;
+}
+
+/* ITEM LIST */
+.list{
+  display:grid;
+  gap:16px;
+}
+
+.item{
+  background:var(--card);
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 12px 30px rgba(0,0,0,.06);
+  display:flex;
+  justify-content:space-between;
+  transition:.3s;
+}
+
+.item:hover{
+  transform:translateY(-3px);
+}
+
+.left{
+  max-width:75%;
+}
+
+.badges{
+  margin-bottom:6px;
+}
+
+.badge{
+  display:inline-block;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:12px;
+  color:white;
+  margin-right:5px;
+}
+
+.lost{background:var(--danger);}
+.found{background:var(--success);}
+.urgent{background:var(--warning);}
+
+.item h4{
+  font-size:16px;
+  margin-bottom:4px;
+}
+
+.meta{
+  font-size:13px;
+  color:var(--muted);
+}
+
+.resolve{
+  background:var(--success);
+  height:36px;
+  align-self:center;
+}
+
+/* ADMIN */
+.admin{
+  margin-top:20px;
+}
+
+/* FOOTER */
+.footer{
+  margin-top:40px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+  <div>
+    <h1>Digital Lost & Found</h1>
+    <span>Sahyadri College of Engineering</span>
+  </div>
+  <span>Secure Campus System</span>
+</div>
+
+<div class="grid">
+
+<!-- LEFT -->
+<div class="card">
+<h3>Add Lost / Found Item</h3>
+<form onsubmit="addItem();return false;">
+<select id="type">
+<option value="">Type</option>
+<option value="lost">Lost</option>
+<option value="found">Found</option>
+</select>
+
+<select id="category">
+<option value="">Category</option>
+<option>ID Card</option>
+<option>Mobile</option>
+<option>Wallet</option>
+<option>Book</option>
+<option>Other</option>
+</select>
+
+<input id="item" placeholder="Item name">
+<input id="location" placeholder="Location">
+<input type="date" id="date">
+
+<select id="urgent">
+<option value="no">Normal</option>
+<option value="yes">Urgent</option>
+</select>
+
+<button>Add Item</button>
+</form>
+
+<div class="admin">
+<h3>Admin Login</h3>
+<input type="password" id="adminPass" placeholder="Admin password">
+<button onclick="adminLogin()">Login</button>
+</div>
+</div>
+
+<!-- RIGHT -->
+<div>
+<div class="search">
+<input id="searchText" placeholder="Search item / location / category">
+<button onclick="searchItem()">Search</button>
+<button onclick="clearSearch()">Clear</button>
+</div>
+
+<div class="list" id="board"></div>
+</div>
+
+</div>
+
+<div class="footer">
+📍 Lost & Found Help Desk – Security Office | 9:00 AM – 4:30 PM
+</div>
+
+</div>
+
+<script>
+let isAdmin=false;
+let items=JSON.parse(localStorage.getItem("lostFound"))||[];
+const board=document.getElementById("board");
+
+function save(){localStorage.setItem("lostFound",JSON.stringify(items));}
+
+function render(list=items){
+ board.innerHTML="";
+ list.forEach((d,i)=>{
+  let div=document.createElement("div");
+  div.className="item";
+  div.innerHTML=`
+  <div class="left">
+    <div class="badges">
+      <span class="badge ${d.type}">${d.type.toUpperCase()}</span>
+      ${d.urgent==="yes"?'<span class="badge urgent">URGENT</span>':""}
+    </div>
+    <h4>${d.item} (${d.cat})</h4>
+    <div class="meta">📍 ${d.loc} • 📅 ${d.date}</div>
+  </div>
+  ${isAdmin?`<button class="resolve" onclick="removeItem(${i})">Resolved</button>`:""}
+  `;
+  board.appendChild(div);
+ });
+}
+
+function addItem(){
+ let d={type:type.value,cat:category.value,item:item.value,
+ loc:location.value,date:date.value,urgent:urgent.value};
+ if(Object.values(d).some(v=>v==="")){alert("Fill all fields");return;}
+ items.push(d);save();render();document.querySelector("form").reset();
+}
+
+function removeItem(i){
+ if(confirm("Item returned?")){
+  items.splice(i,1);save();render();
+ }
+}
+
+function adminLogin(){
+ if(adminPass.value==="sahyadri123"){
+  isAdmin=true;alert("Admin logged in");render();
+ }else alert("Invalid password");
+}
+
+function searchItem(){
+ let v=searchText.value.toLowerCase();
+ render(items.filter(d=>
+  d.item.toLowerCase().includes(v)||
+  d.loc.toLowerCase().includes(v)||
+  d.cat.toLowerCase().includes(v)
+ ));
+}
+
+function clearSearch(){
+ searchText.value="";render();
+}
+
+window.onload=render;
+</script>
+
+</body>
+</html>

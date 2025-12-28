@@ -66,5 +66,5 @@ The application follows a **frontend + lightweight backend model**:
 
 ---
 
-##  Project Structure
+## 📂 Project Structure
 
